@@ -25,7 +25,8 @@ class TornadoDamageDataset(Dataset):
         self.root_dir = os.path.join(root_dir, split)
         self.transform = transform
         self.split = split
-        self.classes = sorted(os.listdir(self.root_dir))
+        self.classes = sorted(d for d in os.listdir(self.root_dir)
+                              if os.path.isdir(os.path.join(self.root_dir, d)))
         self.class_to_idx = {cls: i for i, cls in enumerate(self.classes)}
 
         self.samples = []
@@ -189,7 +190,7 @@ def get_data_loaders(data_dir, input_size, batch_size, data_augmentation='basic'
         shuffle=True,
         num_workers=num_workers,
         pin_memory=True,
-        persistent_workers=True,
+        persistent_workers=num_workers > 0,
     )
 
     val_loader = DataLoader(
@@ -198,7 +199,7 @@ def get_data_loaders(data_dir, input_size, batch_size, data_augmentation='basic'
         shuffle=False,
         num_workers=num_workers,
         pin_memory=True,
-        persistent_workers=True,
+        persistent_workers=num_workers > 0,
     )
 
     test_loader = DataLoader(
@@ -207,7 +208,7 @@ def get_data_loaders(data_dir, input_size, batch_size, data_augmentation='basic'
         shuffle=False,
         num_workers=num_workers,
         pin_memory=True,
-        persistent_workers=True,
+        persistent_workers=num_workers > 0,
     )
 
     return train_loader, val_loader, test_loader, train_dataset.classes

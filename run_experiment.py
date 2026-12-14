@@ -25,7 +25,7 @@ def parse_args():
     # Experiment settings
     parser.add_argument('--config_file', type=str, default='experiment_configs.json',
                         help='JSON file with experiment configurations')
-    parser.add_argument('--results_dir', type=str, default='/lus/eagle/projects/argonne_tpc/cumeike/drexp/experiment_results_DataAug7',
+    parser.add_argument('--results_dir', type=str, default='experiment_results',
                         help='Directory to save results summary')
     parser.add_argument('--parallel', action='store_true',
                         help='Run experiments in parallel (requires GNU Parallel)')
@@ -198,6 +198,8 @@ def run_experiments(experiments, save_dir, model_name, results_dir, parallel=Fal
         cmd = ["python", "main.py"]
 
         for key, value in experiment.items():
+            if value is None:
+                continue
             if isinstance(value, bool):
                 if value:
                     cmd.append(f"--{key}")

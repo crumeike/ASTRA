@@ -76,6 +76,12 @@ def calculate_flops(model, input_size=(3, 224, 224), device="cuda"):
         return None, params
 
 
+def _sync(device):
+    """Synchronize CUDA if running on GPU."""
+    if torch.cuda.is_available() and str(device).startswith('cuda'):
+        torch.cuda.synchronize()
+
+
 def measure_inference_time(model, input_size=(3, 224, 224), device="cuda", warmup=10, num_runs=100):
     """
     Measure inference time for a PyTorch model.
@@ -124,12 +130,12 @@ def measure_inference_time(model, input_size=(3, 224, 224), device="cuda", warmu
                     _ = model(dummy_input)
 
             # Timed runs
-            torch.cuda.synchronize()
+            _sync(device)
             start_time = time.time()
             with torch.no_grad():
                 for _ in range(num_runs):
                     _ = model(dummy_input)
-            torch.cuda.synchronize()
+            _sync(device)
             end_time = time.time()
 
             inference_time = (end_time - start_time) / num_runs
@@ -146,12 +152,12 @@ def measure_inference_time(model, input_size=(3, 224, 224), device="cuda", warmu
                     for _ in range(warmup):
                         _ = model(standard_input)
 
-                torch.cuda.synchronize()
+                _sync(device)
                 start_time = time.time()
                 with torch.no_grad():
                     for _ in range(num_runs):
                         _ = model(standard_input)
-                torch.cuda.synchronize()
+                _sync(device)
                 end_time = time.time()
 
                 inference_time = (end_time - start_time) / num_runs

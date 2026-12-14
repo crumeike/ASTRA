@@ -1,0 +1,25 @@
+{
+  "base_config": {
+    "experiment_name": "ASTRA",
+    "save_dir": "experiments/framedisjoint",
+    "seed": 42,
+    "pretrained": true,
+    "data_dir": "data/qstd_framedisjoint",
+    "epochs": 100,
+    "patience": 10
+  },
+  "param_grid": {
+    "model": ["convnext_base"],
+    "input_size": [224],
+    "batch_size": [64],
+    "optimizer": ["adam"],
+    "lr": [0.0001],
+    "loss": ["cross_entropy"],
+    "weight_decay": [0.0],
+    "dropout_rate": [0.0],
+    "dropout_type": ["standard"],
+    "data_augmentation": ["basic"],
+    "activation": ["default"],
+    "scheduler": ["none"]
+  }
+}

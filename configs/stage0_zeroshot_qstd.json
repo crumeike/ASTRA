@@ -1,0 +1,26 @@
+{
+  "base_config": {
+    "experiment_name": "ASTRA",
+    "save_dir": "experiments/stage0_zeroshot",
+    "seed": 42,
+    "pretrained": true,
+    "data_dir": "data/qstd",
+    "epochs": 100,
+    "patience": 10
+  },
+  "param_grid": {
+    "model": ["alexnet_imagenet", "alexnet_places365", "convnext_small_imagenet", "densenet161_imagenet", "densenet161_places365", "efficientnet_b3_imagenet", "googlenet_imagenet", "maxvit_t_imagenet", "mobilenet_v2_imagenet", "regnet_x_16gf_imagenet", "resnet18_imagenet", "resnet18_places365", "resnet50_imagenet", "resnet50_places365", "resnext50_32x4d_imagenet", "shufflenet_v2_x1_5_imagenet", "squeezenet1_0_imagenet", "swin_b_imagenet", "vgg16_imagenet", "vit_l_16_imagenet", "wide_resnet50_2_imagenet"],
+    "mode": ["zero-shot"],
+    "input_size": [224],
+    "batch_size": [64],
+    "optimizer": ["adam"],
+    "lr": [0.001],
+    "loss": ["cross_entropy"],
+    "weight_decay": [0.0],
+    "dropout_rate": [0.0],
+    "dropout_type": ["standard"],
+    "data_augmentation": ["basic"],
+    "activation": ["default"],
+    "scheduler": ["none"]
+  }
+}

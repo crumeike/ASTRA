@@ -1,0 +1,26 @@
+{
+  "base_config": {
+    "experiment_name": "ASTRA",
+    "save_dir": "experiments/tmtd_zeroshot",
+    "seed": 42,
+    "pretrained": true,
+    "data_dir": "data/tmtd",
+    "epochs": 100,
+    "patience": 10
+  },
+  "param_grid": {
+    "model": ["convnext_base_20250602_035851", "efficientnet_b3_20250520_022026", "efficientnet_b6_20250602_031100", "mobilenet_v3_large_20260618_014820", "regnet_x_1_6gf_20251016_094323", "resnet18_20250602_025325", "resnet18_places365_20251017_020902", "swin_v2_b_20250609_031841", "swin_v2_s_20250609_043948", "vit_b_32_20251016_030902", "vit_l_16_20251016_052930"],
+    "mode": ["zero-shot"],
+    "input_size": [224],
+    "batch_size": [64],
+    "optimizer": ["adam"],
+    "lr": [0.001],
+    "loss": ["cross_entropy"],
+    "weight_decay": [0.0],
+    "dropout_rate": [0.0],
+    "dropout_type": ["standard"],
+    "data_augmentation": ["basic"],
+    "activation": ["default"],
+    "scheduler": ["none"]
+  }
+}

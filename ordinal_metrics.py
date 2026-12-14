@@ -330,7 +330,7 @@ def plot_ordinal_confusion_matrix(conf_matrix, class_names, figsize=(12, 10), ou
 
     '''
     # Create RdYlGn_r colormap for the heatmap (red=far, green=close)
-    cmap = plt.cm.get_cmap('RdYlGn_r')
+    cmap = plt.get_cmap('RdYlGn_r')
 
     # Plot the heatmap with ordinal distance colors
     ax = plt.gca()

@@ -16,16 +16,16 @@ from datetime import datetime
 from collections import Counter
 
 from data_utils import get_data_loaders
+import models as astra_models
 from models import create_model
 from training import train_model, validate_model
 from metrics import calculate_flops, measure_inference_time
 from utils import set_seed, ExperimentTracker, get_optimizer, get_scheduler, get_loss_function, update_experiment_directory
 
-# Set custom download directory
-os.environ['TORCH_HOME'] = '/lus/eagle/projects/argonne_tpc/cumeike/torch_cache/hub'
-
-# Specific checkpoints location:
-torch.hub.set_dir('/lus/eagle/projects/argonne_tpc/cumeike/torch_cache/hub')
+# Optional torchvision/hub cache directory
+if os.environ.get('ASTRA_TORCH_HOME'):
+    os.environ['TORCH_HOME'] = os.environ['ASTRA_TORCH_HOME']
+    torch.hub.set_dir(os.environ['ASTRA_TORCH_HOME'])
 
 def parse_args():
     """Parse command line arguments."""
@@ -40,6 +40,12 @@ def parse_args():
     # Model settings
     parser.add_argument('--model', type=str, default='resnet50', help='Model architecture')
     parser.add_argument('--places365_checkpoint', type=str, default=None, help='Path to Places365 checkpoint file')
+    parser.add_argument('--checkpoint', type=str, default=None,
+                        help="Fine-tuned ASTRA checkpoint (best_model.pth) to evaluate in --mode zero-shot, "
+                             "e.g. a QSTD-trained model applied to TMTD")
+    parser.add_argument('--hf_model', type=str, default=None,
+                        help="Released ASTRA model on the Hugging Face Hub, e.g. crumeike/astra-convnext-base "
+                             "(evaluated in zero-shot mode)")
     parser.add_argument('--pretrained', action='store_true', help='Use pretrained weights')
     parser.add_argument('--activation', type=str, default='relu', help='Activation function')
     parser.add_argument('--dropout_rate', type=float, default=0.0, help='Dropout probability (0.0 to disable)')
@@ -101,6 +107,25 @@ def compute_inverse_frequency_weights(dataset_labels, num_classes):
     print(">>>Computed weights:", weights.tolist())
     return weights
 
+def verify_checkpoint_loaded(model, checkpoint_path):
+    """
+    Load checkpoint weights into the final model and raise if any keys do not match
+    (e.g. a different --dropout_rate than used for training).
+    """
+    checkpoint = torch.load(checkpoint_path, map_location='cpu')
+    state_dict = checkpoint.get('model_state_dict', checkpoint.get('state_dict', checkpoint))
+    # Skip MNASNet's version entry and buffers added by the thop FLOPs profiler
+    state_dict = {k: v for k, v in state_dict.items()
+                  if k != 'version' and not k.endswith(('total_ops', 'total_params'))}
+    missing, unexpected = model.load_state_dict(state_dict, strict=False)
+    if missing or unexpected:
+        raise RuntimeError(
+            f"Checkpoint {checkpoint_path} does not match the model built for --model/--dropout_rate.\n"
+            f"Missing keys: {list(missing)[:10]}\nUnexpected keys: {list(unexpected)[:10]}"
+        )
+    print(f"Loaded all weights from {checkpoint_path}")
+
+
 def main():
     """Main function to run experiments."""
     args = parse_args()
@@ -112,6 +137,16 @@ def main():
     # Set random seed for reproducibility
     print(f"[SEEDING] Setting random seed to {args.seed} for reproducibility...")
     set_seed(args.seed)
+
+    # Released model from the Hugging Face Hub: use its architecture and training settings
+    if args.hf_model:
+        from hub import fetch_hub_model
+        args.model, args.checkpoint, hub_config = fetch_hub_model(args.hf_model)
+        inference = hub_config.get('inference', {})
+        args.mode = 'zero-shot'
+        args.activation = inference.get('activation', 'default')
+        args.dropout_rate = inference.get('dropout_rate', 0.0)
+        print(f"Using {args.hf_model} ({args.model})")
 
     # Set device
     if args.device is None:
@@ -139,8 +174,11 @@ def main():
         dropout_rate=args.dropout_rate,
         dropout_type=args.dropout_type,
         mode=args.mode,
-        places365_checkpoint=args.places365_checkpoint if 'places365' in args.model else None
+        places365_checkpoint=args.places365_checkpoint if 'places365' in args.model else None,
+        checkpoint_path=args.checkpoint
     )
+    if args.mode == 'zero-shot' and astra_models.LAST_RESOLVED_CHECKPOINT:
+        verify_checkpoint_loaded(model, astra_models.LAST_RESOLVED_CHECKPOINT)
     model.to(device)
 
     # Calculate model size and FLOPs

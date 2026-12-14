@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Data, weights and outputs (keep out of git)
+data/
+pretrained_models/
+checkpoints/
+experiments/
+experiment_results/
+ablation_results/
+*.pth
+*.pth.tar
+replaced_activations*.txt
+duplicate_removal.log

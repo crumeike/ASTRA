@@ -1,0 +1,404 @@
+{
+  "namespace": "crumeike",
+  "collection_title": "ASTRA",
+  "models": [
+    {
+      "run_name": "convnext_base_20250602_035851",
+      "repo": "astra-convnext-base",
+      "display_name": "ConvNeXt-Base",
+      "training": {
+        "model": "convnext_base",
+        "input_size": 224,
+        "batch_size": 64,
+        "optimizer": "adam",
+        "lr": 0.0001,
+        "weight_decay": 0,
+        "scheduler": "none",
+        "loss": "cross_entropy",
+        "dropout_rate": 0,
+        "dropout_type": "standard",
+        "data_augmentation": "basic",
+        "activation": "relu",
+        "epochs": 100,
+        "patience": 10,
+        "seed": 42
+      },
+      "results": {
+        "QSTD test": {
+          "acc": 0.7882,
+          "macro_f1": 0.68,
+          "weighted_f1": 0.7804,
+          "ordinal_top1": 0.9254
+        },
+        "TMTD (zero-shot)": {
+          "acc": 0.5825,
+          "macro_f1": 0.4642,
+          "weighted_f1": 0.5682,
+          "ordinal_top1": 0.8546
+        }
+      }
+    },
+    {
+      "run_name": "efficientnet_b3_20250520_022026",
+      "repo": "astra-efficientnet-b3",
+      "display_name": "EfficientNet-B3",
+      "training": {
+        "model": "efficientnet_b3",
+        "input_size": 384,
+        "batch_size": 64,
+        "optimizer": "adam",
+        "lr": 0.001,
+        "weight_decay": 0,
+        "scheduler": "none",
+        "loss": "cross_entropy",
+        "dropout_rate": 0,
+        "dropout_type": "standard",
+        "data_augmentation": "basic",
+        "activation": "relu",
+        "epochs": 100,
+        "patience": 10,
+        "seed": 42
+      },
+      "results": {
+        "QSTD test": {
+          "acc": 0.7846,
+          "macro_f1": 0.6769,
+          "weighted_f1": 0.7749,
+          "ordinal_top1": 0.9097
+        },
+        "TMTD (zero-shot)": {
+          "acc": 0.463,
+          "macro_f1": 0.3484,
+          "weighted_f1": 0.4536,
+          "ordinal_top1": 0.7626
+        }
+      }
+    },
+    {
+      "run_name": "efficientnet_b6_20250602_031100",
+      "repo": "astra-efficientnet-b6",
+      "display_name": "EfficientNet-B6",
+      "training": {
+        "model": "efficientnet_b6",
+        "input_size": 224,
+        "batch_size": 64,
+        "optimizer": "adam",
+        "lr": 0.0001,
+        "weight_decay": 0,
+        "scheduler": "none",
+        "loss": "cross_entropy",
+        "dropout_rate": 0,
+        "dropout_type": "standard",
+        "data_augmentation": "basic",
+        "activation": "relu",
+        "epochs": 100,
+        "patience": 10,
+        "seed": 42
+      },
+      "results": {
+        "QSTD test": {
+          "acc": 0.7653,
+          "macro_f1": 0.6452,
+          "weighted_f1": 0.7533,
+          "ordinal_top1": 0.9073
+        },
+        "TMTD (zero-shot)": {
+          "acc": 0.4526,
+          "macro_f1": 0.3242,
+          "weighted_f1": 0.4392,
+          "ordinal_top1": 0.6924
+        }
+      }
+    },
+    {
+      "run_name": "mobilenet_v3_large_20260618_014820",
+      "repo": "astra-mobilenet-v3-large",
+      "display_name": "MobileNetV3-Large",
+      "training": {
+        "model": "mobilenet_v3_large",
+        "input_size": 224,
+        "batch_size": 64,
+        "optimizer": "adam",
+        "lr": 0.001,
+        "weight_decay": 0,
+        "scheduler": "none",
+        "loss": "focal",
+        "gamma": 7,
+        "alpha": 0.75,
+        "dropout_rate": 0,
+        "dropout_type": "standard",
+        "data_augmentation": "basic",
+        "activation": "default",
+        "epochs": 100,
+        "patience": 10,
+        "seed": 42
+      },
+      "results": {
+        "QSTD test": {
+          "acc": 0.7497,
+          "macro_f1": 0.6429,
+          "weighted_f1": 0.7412,
+          "ordinal_top1": 0.9122
+        },
+        "TMTD (zero-shot)": {
+          "acc": 0.4329,
+          "macro_f1": 0.3251,
+          "weighted_f1": 0.4306,
+          "ordinal_top1": 0.6828
+        }
+      }
+    },
+    {
+      "run_name": "regnet_x_1_6gf_20251016_094323",
+      "repo": "astra-regnet-x-1.6gf",
+      "display_name": "RegNetX-1.6GF",
+      "training": {
+        "model": "regnet_x_1_6gf",
+        "input_size": 224,
+        "batch_size": 64,
+        "optimizer": "adam",
+        "lr": 0.0001,
+        "weight_decay": 0,
+        "scheduler": "none",
+        "loss": "cross_entropy",
+        "dropout_rate": 0,
+        "dropout_type": "standard",
+        "data_augmentation": "basic",
+        "activation": "default",
+        "epochs": 100,
+        "patience": 10,
+        "seed": 42
+      },
+      "results": {
+        "QSTD test": {
+          "acc": 0.7906,
+          "macro_f1": 0.6646,
+          "weighted_f1": 0.7661,
+          "ordinal_top1": 0.9146
+        },
+        "TMTD (zero-shot)": {
+          "acc": 0.5107,
+          "macro_f1": 0.3595,
+          "weighted_f1": 0.4808,
+          "ordinal_top1": 0.7626
+        }
+      }
+    },
+    {
+      "run_name": "resnet18_20250602_025325",
+      "repo": "astra-resnet18",
+      "display_name": "ResNet-18 (ImageNet-1K)",
+      "training": {
+        "model": "resnet18",
+        "input_size": 224,
+        "batch_size": 64,
+        "optimizer": "adam",
+        "lr": 0.0001,
+        "weight_decay": 0,
+        "scheduler": "none",
+        "loss": "cross_entropy",
+        "dropout_rate": 0,
+        "dropout_type": "standard",
+        "data_augmentation": "basic",
+        "activation": "relu",
+        "epochs": 100,
+        "patience": 10,
+        "seed": 42
+      },
+      "results": {
+        "QSTD test": {
+          "acc": 0.781,
+          "macro_f1": 0.6524,
+          "weighted_f1": 0.7576,
+          "ordinal_top1": 0.9073
+        },
+        "TMTD (zero-shot)": {
+          "acc": 0.4747,
+          "macro_f1": 0.3552,
+          "weighted_f1": 0.4622,
+          "ordinal_top1": 0.7338
+        }
+      }
+    },
+    {
+      "run_name": "resnet18_places365_20251017_020902",
+      "repo": "astra-resnet18-places365",
+      "display_name": "ResNet-18 (Places365)",
+      "training": {
+        "model": "resnet18_places365",
+        "input_size": 224,
+        "batch_size": 64,
+        "optimizer": "adam",
+        "lr": 0.0001,
+        "weight_decay": 0,
+        "scheduler": "none",
+        "loss": "cross_entropy",
+        "dropout_rate": 0,
+        "dropout_type": "standard",
+        "data_augmentation": "basic",
+        "activation": "default",
+        "epochs": 100,
+        "patience": 10,
+        "seed": 42
+      },
+      "results": {
+        "QSTD test": {
+          "acc": 0.775,
+          "macro_f1": 0.6443,
+          "weighted_f1": 0.7528,
+          "ordinal_top1": 0.9182
+        },
+        "TMTD (zero-shot)": {
+          "acc": 0.4459,
+          "macro_f1": 0.3064,
+          "weighted_f1": 0.425,
+          "ordinal_top1": 0.6845
+        }
+      }
+    },
+    {
+      "run_name": "swin_v2_b_20250609_031841",
+      "repo": "astra-swin-v2-b",
+      "display_name": "Swin-V2-B",
+      "training": {
+        "model": "swin_v2_b",
+        "input_size": 224,
+        "batch_size": 64,
+        "optimizer": "sgd",
+        "lr": 0.001,
+        "weight_decay": 0,
+        "scheduler": "none",
+        "loss": "cross_entropy",
+        "dropout_rate": 0,
+        "dropout_type": "standard",
+        "data_augmentation": "basic",
+        "activation": "relu",
+        "epochs": 100,
+        "patience": 10,
+        "seed": 42
+      },
+      "results": {
+        "QSTD test": {
+          "acc": 0.781,
+          "macro_f1": 0.6613,
+          "weighted_f1": 0.7657,
+          "ordinal_top1": 0.917
+        },
+        "TMTD (zero-shot)": {
+          "acc": 0.4898,
+          "macro_f1": 0.3431,
+          "weighted_f1": 0.4579,
+          "ordinal_top1": 0.7768
+        }
+      }
+    },
+    {
+      "run_name": "swin_v2_s_20250609_043948",
+      "repo": "astra-swin-v2-s",
+      "display_name": "Swin-V2-S",
+      "training": {
+        "model": "swin_v2_s",
+        "input_size": 224,
+        "batch_size": 64,
+        "optimizer": "sgd",
+        "lr": 0.001,
+        "weight_decay": 0,
+        "scheduler": "none",
+        "loss": "cross_entropy",
+        "dropout_rate": 0,
+        "dropout_type": "standard",
+        "data_augmentation": "basic",
+        "activation": "relu",
+        "epochs": 100,
+        "patience": 10,
+        "seed": 42
+      },
+      "results": {
+        "QSTD test": {
+          "acc": 0.7605,
+          "macro_f1": 0.6312,
+          "weighted_f1": 0.7476,
+          "ordinal_top1": 0.9061
+        },
+        "TMTD (zero-shot)": {
+          "acc": 0.5182,
+          "macro_f1": 0.367,
+          "weighted_f1": 0.477,
+          "ordinal_top1": 0.8395
+        }
+      }
+    },
+    {
+      "run_name": "vit_b_32_20251016_030902",
+      "repo": "astra-vit-b-32",
+      "display_name": "ViT-B/32",
+      "training": {
+        "model": "vit_b_32",
+        "input_size": 224,
+        "batch_size": 64,
+        "optimizer": "sgd",
+        "lr": 0.001,
+        "weight_decay": 0,
+        "scheduler": "none",
+        "loss": "cross_entropy",
+        "dropout_rate": 0,
+        "dropout_type": "standard",
+        "data_augmentation": "basic",
+        "activation": "relu",
+        "epochs": 100,
+        "patience": 10,
+        "seed": 42
+      },
+      "results": {
+        "QSTD test": {
+          "acc": 0.7557,
+          "macro_f1": 0.6343,
+          "weighted_f1": 0.7396,
+          "ordinal_top1": 0.9097
+        },
+        "TMTD (zero-shot)": {
+          "acc": 0.4776,
+          "macro_f1": 0.3431,
+          "weighted_f1": 0.4547,
+          "ordinal_top1": 0.7459
+        }
+      }
+    },
+    {
+      "run_name": "vit_l_16_20251016_052930",
+      "repo": "astra-vit-l-16",
+      "display_name": "ViT-L/16",
+      "training": {
+        "model": "vit_l_16",
+        "input_size": 224,
+        "batch_size": 64,
+        "optimizer": "sgd",
+        "lr": 0.001,
+        "weight_decay": 0,
+        "scheduler": "none",
+        "loss": "cross_entropy",
+        "dropout_rate": 0,
+        "dropout_type": "standard",
+        "data_augmentation": "basic",
+        "activation": "relu",
+        "epochs": 100,
+        "patience": 10,
+        "seed": 42
+      },
+      "results": {
+        "QSTD test": {
+          "acc": 0.7665,
+          "macro_f1": 0.6635,
+          "weighted_f1": 0.7579,
+          "ordinal_top1": 0.9061
+        },
+        "TMTD (zero-shot)": {
+          "acc": 0.4843,
+          "macro_f1": 0.3704,
+          "weighted_f1": 0.4702,
+          "ordinal_top1": 0.7827
+        }
+      }
+    }
+  ]
+}

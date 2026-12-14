@@ -10,8 +10,38 @@ import torch.nn as nn
 from torchvision import models
 import os
 
-# Enable anomaly detection for debugging
-torch.autograd.set_detect_anomaly(True)
+# Autograd anomaly detection (debugging only; slows training). Enable with ASTRA_DETECT_ANOMALY=1.
+if os.environ.get('ASTRA_DETECT_ANOMALY', '0') == '1':
+    torch.autograd.set_detect_anomaly(True)
+
+
+# Most recent checkpoint path returned by resolve_checkpoint.
+LAST_RESOLVED_CHECKPOINT = None
+
+
+def resolve_checkpoint(model_name, family, checkpoint_path=None):
+    """
+    Return the path of a fine-tuned checkpoint for 'zero-shot' mode.
+
+    Uses ``checkpoint_path`` if given, otherwise
+    ``$ASTRA_CHECKPOINT_DIR/<family>/<model_name>/checkpoints/best_model.pth``
+    (default root: ``./checkpoints``). ``model_name`` is the run folder name,
+    e.g. ``convnext_base_20250602_035851``.
+    """
+    if checkpoint_path:
+        candidates = [checkpoint_path]
+    else:
+        root = os.environ.get('ASTRA_CHECKPOINT_DIR', 'checkpoints')
+        candidates = [os.path.join(root, family, model_name, 'checkpoints', 'best_model.pth')]
+    for candidate in candidates:
+        if os.path.exists(candidate):
+            global LAST_RESOLVED_CHECKPOINT
+            LAST_RESOLVED_CHECKPOINT = candidate
+            return candidate
+    raise FileNotFoundError(
+        f"Checkpoint not found for {model_name}. Tried: {candidates}. "
+        f"Pass --checkpoint /path/to/best_model.pth or set ASTRA_CHECKPOINT_DIR."
+    )
 
 def replace_activation(model, model_variant_name, activation_class, activation_kwargs=None, verbose=True):
     """
@@ -289,7 +319,7 @@ def fix_mobilenet_inplace(model):
     return fixed_count
 
 
-def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, dropout_type='standard', mode='train', places365_checkpoint=None):
+def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, dropout_type='standard', mode='train', places365_checkpoint=None, checkpoint_path=None):
     """
     Create a model with the specified architecture and dropout.
 
@@ -301,6 +331,7 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
         dropout_type (str): Type of dropout ('standard', 'spatial', 'feature')
         mode (str): Mode of operation ('train' or 'zero-shot')
         places365_checkpoint (str): Path to Places365 .pth.tar file (optional)
+        checkpoint_path (str): Fine-tuned checkpoint (best_model.pth) for 'zero-shot' mode (optional)
 
     Returns:
         nn.Module: Neural network model
@@ -492,9 +523,9 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
         elif model_name == 'resnet152v2' or model_name == 'resnet152_imagenet1Kv2':
             print("Using ResNet152v2...")
             model = models.resnet152(weights=models.ResNet152_Weights.IMAGENET1K_V2)
-        elif mode == 'zero-shot':
+        elif mode == 'zero-shot' and not model_name.endswith('_places365'):
             print(f"Using {model_name} from checkpoint...")
-            checkpoint_path = f'/lus/eagle/projects/argonne_tpc/cumeike/drexp/experiments_learningrate/resnet/{model_name}/checkpoints/best_model.pth'
+            checkpoint_path = resolve_checkpoint(model_name, 'resnet', checkpoint_path)
             # Create model base
             if model_name.startswith('resnet18'):
                 model = models.resnet18()  # Initialize model without weights
@@ -572,7 +603,7 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
 
 
         # Modify final fully connected layer
-        if mode == 'train':
+        if mode == 'train' or checkpoint_path is None:
             model.fc = nn.Linear(model.fc.in_features, num_classes)
 
     # VGG family
@@ -604,7 +635,7 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
 
         else:
             print(f"Using {model_name} from checkpoint...")
-            checkpoint_path = f'/lus/eagle/projects/argonne_tpc/cumeike/drexp/experiments_learningrate/vgg/{model_name}/checkpoints/best_model.pth'
+            checkpoint_path = resolve_checkpoint(model_name, 'vgg', checkpoint_path)
             # Create model base
             if model_name.startswith('vgg16_bn'):
                 model = models.vgg16_bn()  # Initialize model without weights
@@ -674,7 +705,7 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
                 if i < 15:
                     print(f"index {i}: {name}: {type(module).__name__}")
 
-        if model_name == 'train':
+        if mode == 'train' or checkpoint_path is None:
             model.classifier[6] = nn.Linear(model.classifier[6].in_features, num_classes)
 
     # EfficientNet family
@@ -721,7 +752,7 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
             # print("Using EfficientNet-B3 (2025-05-20) from checkpoint...")
         elif mode == 'zero-shot':
             print(f"Using {model_name} from checkpoint...")
-            checkpoint_path = f'/lus/eagle/projects/argonne_tpc/cumeike/drexp/experiments_framedisjoint/efficientnet/{model_name}/checkpoints/best_model.pth'
+            checkpoint_path = resolve_checkpoint(model_name, 'efficientnet', checkpoint_path)
             #create model base
             if model_name.startswith('efficientnet_b0'):
                 model = models.efficientnet_b0()  # Initialize model without weights
@@ -790,7 +821,7 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
                     print(f"index {i}: {name}: {type(module).__name__}")
 
     #     # Modify classifier
-        if mode == 'train':
+        if mode == 'train' or checkpoint_path is None:
             num_ftrs = model.classifier[1].in_features
             model.classifier[1] = nn.Linear(num_ftrs, num_classes)
 
@@ -897,7 +928,7 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
             model = models.mobilenet_v3_large(weights=models.MobileNet_V3_Large_Weights.IMAGENET1K_V2)
         elif mode == 'zero-shot':
             print(f"Using {model_name} from checkpoint...")
-            checkpoint_path = f'/lus/eagle/projects/argonne_tpc/cumeike/drexp/experiments_framedisjoint/mobilenet/{model_name}/checkpoints/best_model.pth'
+            checkpoint_path = resolve_checkpoint(model_name, 'mobilenet', checkpoint_path)
             # Create model base
             if model_name.startswith('mobilenet_v3_largev2') or model_name.startswith('mobilenet_v3_large_imagenet1Kv2'):
                 model = models.mobilenet_v3_large(weights=None)
@@ -970,7 +1001,7 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
             print("="*50)
 
         # Modify classifier
-        if mode == 'train':
+        if mode == 'train' or checkpoint_path is None:
             # print("🔄 Modifying classifier for MobileNetV3-Large...")
             model.classifier[-1] = nn.Linear(model.classifier[-1].in_features, num_classes)
 
@@ -1079,7 +1110,7 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
             model = models.regnet_y_128gf(weights=models.RegNet_Y_128GF_Weights.IMAGENET1K_SWAG_E2E_V1)
         elif mode == 'zero-shot':
             print(f"Using {model_name} from checkpoint...")
-            checkpoint_path = f'/lus/eagle/projects/argonne_tpc/cumeike/drexp/experiments_learningrate/regnet/{model_name}/checkpoints/best_model.pth'
+            checkpoint_path = resolve_checkpoint(model_name, 'regnet', checkpoint_path)
             # Create model base
             if model_name.startswith('regnet_x_400mf'):
                 model = models.regnet_x_400mf()  # Initialize model without weights
@@ -1136,7 +1167,7 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
 
 
         # # Modify classifier - use the correct attribute for RegNet
-        if mode == 'train':
+        if mode == 'train' or checkpoint_path is None:
             print(f"🔄 Modifying classifier for {model_name}...")
             model.fc = nn.Linear(model.fc.in_features, num_classes)
 
@@ -1157,7 +1188,7 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
         # elif model_name == 'convnext_base_20250602_035851' or model_name == 'convnext_large_20250602_044856':
         elif mode == 'zero-shot':
             print(f"Using {model_name} from checkpoint...")
-            checkpoint_path = f'/lus/eagle/projects/argonne_tpc/cumeike/drexp/experiments_framedisjoint/convnext/{model_name}/checkpoints/best_model.pth'
+            checkpoint_path = resolve_checkpoint(model_name, 'convnext', checkpoint_path)
             #create model base
             if model_name.startswith('convnext_base'):
                 model = models.convnext_base()  # Initialize model without weights
@@ -1219,7 +1250,7 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
 
 
         # Modify classifier
-        if mode == 'train':
+        if mode == 'train' or checkpoint_path is None:
             model.classifier[-1] = nn.Linear(model.classifier[-1].in_features, num_classes)
 
 
@@ -1251,7 +1282,7 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
             model = models.vit_h_14(weights=models.ViT_H_14_Weights.IMAGENET1K_SWAG_LINEAR_V1)
         elif mode == 'zero-shot':
             print(f"Using {model_name} from checkpoint...")
-            checkpoint_path = f'/lus/eagle/projects/argonne_tpc/cumeike/drexp/experiments_framedisjoint/vit/{model_name}/checkpoints/best_model.pth'
+            checkpoint_path = resolve_checkpoint(model_name, 'vit', checkpoint_path)
             #create model base
             if model_name.startswith('vit_b_32'):
                 model = models.vit_b_32()  # Initialize model without weights
@@ -1310,7 +1341,7 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
 
 
         # Modify head
-        if mode == 'train':
+        if mode == 'train' or checkpoint_path is None:
             print("✅ Modifying ViT head for linear probing...")
             model.heads.head = nn.Linear(model.heads.head.in_features, num_classes)
 
@@ -1336,7 +1367,7 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
             model = models.swin_v2_b(weights=models.Swin_V2_B_Weights.IMAGENET1K_V1)
         elif mode == 'zero-shot':
             print(f"Using {model_name} from checkpoint...")
-            checkpoint_path = f'/lus/eagle/projects/argonne_tpc/cumeike/drexp/experiments_framedisjoint/swin/{model_name}/checkpoints/best_model.pth'
+            checkpoint_path = resolve_checkpoint(model_name, 'swin', checkpoint_path)
             # Create model base
             if model_name.startswith('swin_v2_t'):
                 model = models.swin_v2_t()  # Initialize model without weights
@@ -1400,7 +1431,7 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
 
 
         # Modify head
-        if mode == 'train':
+        if mode == 'train' or checkpoint_path is None:
             print("✅ Modifying Swin-V2 head for linear probing...")
             model.head = nn.Linear(model.head.in_features, num_classes)
             print(f"🔄 Modified head: {model.head}")
@@ -1759,6 +1790,10 @@ def create_model(model_name, num_classes, activation='relu', dropout_rate=0.0, d
             num_classes,
             kernel_size=1
         )
+
+    elif model_name.endswith('_places365') or model_name.endswith('_hybrid1365'):
+        # Built in the Places365 section above
+        pass
 
     else:
         raise ValueError(f"Unsupported model: {model_name}")
